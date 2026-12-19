@@ -444,7 +444,14 @@ jobs:
 
       - name: APK derle (Debug, sabit imza)
         working-directory: project
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --console=plain > build.log 2>&1
+          code=$?
+          echo "===== HATA OZETI (buradan asagisini gonder) ====="
+          grep -nE "^e: |error:|What went wrong|Execution failed|AAPT|Could not|Unresolved|Resource" -A3 build.log | head -50
+          echo "===== OZET SONU ====="
+          exit $code
 
       - name: APK adini duzenle
         run: cp project/app/build/outputs/apk/debug/app-debug.apk DiyalogPlus.apk
